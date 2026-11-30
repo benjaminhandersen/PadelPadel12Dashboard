@@ -21,7 +21,7 @@ render_navigation()
 
 # Bump when the shape or interpretation of build_dataset() changes. Streamlit
 # otherwise keeps results produced by older parser code in its data cache.
-DATA_CACHE_VERSION = 6
+DATA_CACHE_VERSION = 7
 
 
 def fmt_int(value, default="—"):
@@ -154,12 +154,14 @@ st.sidebar.caption(f"Team ID: {team_id} · Pool ID: {pool_id}")
 
 @st.cache_data(ttl=60 * 15)
 def load_data(team_id: int, pool_id: int, cache_version: int):
-    return build_dataset(team_id, pool_id)
+    # Streamlit owns the 15-minute cache. On a miss, fetch current API data
+    # rather than starting a second cache lifetime from a bundled JSON file.
+    return build_dataset(team_id, pool_id, refresh=True)
 
 
 @st.cache_data(ttl=60 * 15)
 def load_pair_history(seasons, cache_version):
-    return load_lineup_history(seasons)
+    return load_lineup_history(seasons, refresh=True)
 
 
 with st.spinner("Henter data fra Rankedin..."):

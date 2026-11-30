@@ -16,7 +16,7 @@ st.set_page_config(page_title="Holdforslag", page_icon="🎯", layout="wide")
 require_app_login()
 render_navigation()
 
-DATA_CACHE_VERSION = 6
+DATA_CACHE_VERSION = 7
 
 st.title("🎯 Holdforslag")
 st.caption("2 runder · 3 par pr. runde · samme par kun én gang")
@@ -29,11 +29,11 @@ pool_id = int(active.get("pool_id"))
 
 @st.cache_data(ttl=60*15)
 def load_data(team_id: int, pool_id: int, cache_version: int):
-    return build_dataset(team_id, pool_id)
+    return build_dataset(team_id, pool_id, refresh=True)
 
 @st.cache_data(ttl=60*15)
 def load_history(seasons, cache_version):
-    return load_lineup_history(seasons)
+    return load_lineup_history(seasons, refresh=True)
 
 
 with st.spinner("Henter data fra alle sæsoner..."):

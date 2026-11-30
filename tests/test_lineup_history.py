@@ -6,6 +6,15 @@ from lineup_optimizer import pair_history
 
 
 class AllSeasonHistoryTests(unittest.TestCase):
+    @patch('lineup_history.parse_individual_matches', return_value=[])
+    @patch('lineup_history.parse_team_matches', return_value=pd.DataFrame([
+        dict(team_match_id=10, played=True, we_are_challenger=True)]))
+    @patch('lineup_history.fetch')
+    def test_refresh_bypasses_file_cache_for_schedule_and_details(self, fetch, parse_team, parse_individual):
+        load_lineup_history({'autumn': dict(team_id=2)}, refresh=True)
+        self.assertEqual(fetch.call_count, 2)
+        self.assertTrue(all(call.kwargs['refresh'] for call in fetch.call_args_list))
+
     @patch('lineup_history.parse_individual_matches')
     @patch('lineup_history.parse_team_matches')
     @patch('lineup_history.fetch')
